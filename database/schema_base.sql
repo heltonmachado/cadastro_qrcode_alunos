@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS usuario_admin (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nome VARCHAR(150) NOT NULL,
+  cpf VARCHAR(14) NOT NULL,
+  matricula VARCHAR(50) NULL,
+  senha VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_usuario_admin_cpf (cpf),
+  UNIQUE KEY uq_usuario_admin_matricula (matricula)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS usuarios (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nome VARCHAR(150) NOT NULL,
+  cpf VARCHAR(14) NULL,
+  curso VARCHAR(150) NULL,
+  qrcode TEXT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_usuarios_cpf (cpf)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS presencas (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  aluno_id BIGINT UNSIGNED NOT NULL,
+  presente TINYINT(1) NOT NULL DEFAULT 1,
+  data DATE NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_presencas_aluno_id (aluno_id),
+  KEY idx_presencas_data (data),
+  CONSTRAINT fk_presencas_aluno FOREIGN KEY (aluno_id) REFERENCES usuarios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

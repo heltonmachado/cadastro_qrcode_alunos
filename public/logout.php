@@ -2,7 +2,7 @@
 session_start();
 
 if (!isset($_SESSION['usuario_id'])) {
-    header('Location: /public/login.php');
+    header('Location: /login.php');
     exit;
 }
 
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
         session_destroy();
 
-        header('Location: /public/login.php');
+        header('Location: /login.php');
         exit;
     }
 } else {
@@ -42,14 +42,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Confirmar saída</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- MESMO CSS DO LOGIN -->
+    <link rel="stylesheet" href="/css/login.css">
 </head>
-<body>
+<body class="pagina-dashboard">
+    <nav class="navbar navbar-expand-lg navbar-eap">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand m-0" href="/index.php">
+                <img src="/images/EAPLOGO.png" alt="Logo EAP">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse flex-grow-0" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/index.php">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/gerador_qrcode.php">Cadastro</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/alunos.php">Alunos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/leitor.php">Leitor QR Code</a></li>
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="/logout.php">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
     <main class="container py-5">
         <?php if (isset($erro)): ?>
-            <div class="alert alert-danger" role="alert">
-                <?= htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') ?>
+            <div class="form-container text-center">
+                <div class="alert alert-danger" role="alert">
+                    <?= htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+                <a class="btn btn-primary" href="/index.php">Voltar ao sistema</a>
             </div>
-            <a class="btn btn-primary" href="/public/index.php">Voltar ao sistema</a>
         <?php else: ?>
             <div class="modal fade" id="confirmarSaida" tabindex="-1" aria-labelledby="confirmarSaidaLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
@@ -82,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (window.history.length > 1) {
                         window.history.back();
                     } else {
-                        window.location.href = '/public/index.php';
+                        window.location.href = '/index.php';
                     }
                 });
             </script>

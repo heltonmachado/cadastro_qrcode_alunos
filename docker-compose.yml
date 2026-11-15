@@ -1,11 +1,10 @@
 services:
-  # Serviço PHP com Apache
   php-apache:
     build: .
     ports:
-      - "${APP_PORT:-8080}:80"  # Permite escolher outra porta do host
+      - "${APP_PORT:-8081}:80"
     volumes:
-      - .:/var/www/html  # Mapeia o diretório local para o diretório do contêiner
+      - .:/var/www/html
       - /var/www/html/vendor
     networks:
       - app-network
@@ -14,30 +13,29 @@ services:
       - DB_NAME=sistema_cadastro_qrcode
       - DB_USER=root
       - DB_PASS=${MYSQL_ROOT_PASSWORD:-root}
-      - APP_BASE_URL=${APP_BASE_URL:-http://localhost:8081}
-      - SMTP_HOST=${SMTP_HOST:-}
-      - SMTP_PORT=${SMTP_PORT:-587}
-      - SMTP_ENCRYPTION=${SMTP_ENCRYPTION:-tls}
-      - SMTP_USERNAME=${SMTP_USERNAME:-}
-      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
-      - SMTP_FROM_EMAIL=${SMTP_FROM_EMAIL:-}
-      - SMTP_FROM_NAME=${SMTP_FROM_NAME:-Sistema de Cadastro}
+      - APP_BASE_URL=http://localhost:${APP_PORT:-8081}
+    depends_on:
+      mysql:
+        condition: service_healthy
 
-  # Serviço MySQL
   mysql:
-    image: mysql:5.7
+    image: mysql:8.0
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
-      MYSQL_DATABASE: sistema_cadastro_qrcode  # Nome do banco de dados
+      MYSQL_DATABASE: sistema_cadastro_qrcode
     volumes:
       - mysql-data:/var/lib/mysql
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
 
 networks:
   app-network:
     driver: bridge
-
 volumes:
   mysql-data:
-    driver: local
