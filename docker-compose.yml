@@ -1,41 +1,66 @@
 services:
   php-apache:
     build: .
+    container_name: cadastro_php
     ports:
+      # 8081 está livre, mantém
       - "${APP_PORT:-8081}:80"
     volumes:
       - .:/var/www/html
+      # Mantém o vendor da imagem, não deixa a pasta do PC apagar ele
       - /var/www/html/vendor
-    networks:
-      - app-network
     environment:
+      - APP_BASE_URL=${APP_BASE_URL}
       - DB_HOST=mysql
-      - DB_NAME=sistema_cadastro_qrcode
+      - DB_NAME=${MYSQL_DATABASE:-sistema_cadastro_qrcode}
       - DB_USER=root
       - DB_PASS=${MYSQL_ROOT_PASSWORD:-root}
-      - APP_BASE_URL=http://localhost:${APP_PORT:-8081}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_FROM_EMAIL=${SMTP_FROM_EMAIL}
+      - SMTP_FROM_NAME=${SMTP_FROM_NAME}
+      - SMTP_USER=${SMTP_USERNAME}
+      - SMTP_PASS=${SMTP_PASSWORD}
+      - SMTP_USERNAME=${SMTP_USERNAME}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - SMTP_SECURE=${SMTP_SECURE}
+      - SMTP_AUTH=${SMTP_AUTH}
     depends_on:
       mysql:
         condition: service_healthy
+    networks:
+      - app-network
 
   mysql:
     image: mysql:8.0
+    container_name: cadastro_mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
-      MYSQL_DATABASE: sistema_cadastro_qrcode
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-root}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-sistema_cadastro_qrcode}
+    ports:
+      # CORRIGIDO: era 3306:3306 e dava address already in use
+      # Agora 3308 fora, 3306 dentro. Usa 3308 no DBeaver
+      - "3308:3306"
     volumes:
-      - mysql-data:/var/lib/mysql
-    networks:
-      - app-network
+      - mysql_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
+      # CORRIGIDO: agora passa a senha, senão nunca fica healthy
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p${MYSQL_ROOT_PASSWORD:-root}"]
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 20s
+    networks:
+      - app-network
+
+volumes:
+  mysql_data:
 
 networks:
   app-network:
     driver: bridge
-volumes:
-  mysql-data:
