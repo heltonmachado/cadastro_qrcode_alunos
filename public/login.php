@@ -55,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     <!-- CSS SEPARADO -->
     <link rel="stylesheet" href="/css/login.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <link rel="stylesheet" href="/css/responsive.css" />
 </head>
 <body>
     <div class="container d-flex justify-content-center align-items-center login-wrapper">

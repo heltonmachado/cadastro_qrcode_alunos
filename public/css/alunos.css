@@ -1,0 +1,351 @@
+/* css/alunos.css - Estilo completo do Login EAP */
+/* Estilo da pagina Alunos */
+
+body {
+    background-image: url('/images/logosunf.jpg');
+    background-size: 28%;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: white;
+    font-family: 'Roboto', sans-serif;
+}
+
+/* CAIXA PRINCIPAL IGUAL AO LOGIN */
+.form-container {
+    padding: 20px;
+    border-radius: 8px;
+    border: 5px solid white;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.login-wrapper {
+    min-height: 100vh;
+}
+
+/* LABELS E INPUTS */
+.form-label,
+.form-control {
+    color: white;
+}
+
+.form-control {
+    background-color: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    color: white;
+}
+
+.form-control:focus {
+    background-color: rgba(0, 0, 0, 0.5);
+    border-color: white;
+    box-shadow: none;
+    color: white;
+}
+
+.form-control::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* BOTÃO DE MOSTRAR SENHA */
+.input-group .btn-outline-secondary {
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+.input-group .btn-outline-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+/* BOTÕES */
+.btn {
+    color: white;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #0069d9;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    border: none;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.w-48 {
+    width: 48%;
+}
+
+/* LINKS */
+a.text-white:hover {
+    color: #ddd !important;
+}
+
+/* MODAL DE ERRO - MESMO ESTILO DO LOGIN */
+.modal-content {
+    background-color: #000;
+    color: white;
+    border: 5px solid white;
+    border-radius: 8px;
+}
+
+.modal-header,
+.modal-footer {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.modal-content .btn-close {
+    filter: invert(1);
+}
+
+.alert {
+    color: white;
+}
+
+/* REUTILIZÁVEL NAS OUTRAS PÁGINAS - NAVBAR E TABELA NO MESMO ESTILO */
+.navbar-eap {
+    background-color: rgba(0, 0, 0, 0.7);
+    border-bottom: 5px solid white;
+    padding: 10px 0;
+}
+
+.navbar-eap .navbar-brand img {
+    max-width: 100px;
+    height: auto;
+    background: #fff;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.navbar-eap .nav-link {
+    color: white !important;
+    margin-left: 18px;
+    padding: 6px 2px !important;
+}
+
+.navbar-eap .nav-link.active {
+    color: white !important;
+    font-weight: 700;
+    border-bottom: 2px solid white;
+}
+
+.navbar-eap .navbar-toggler {
+    background: white;
+    border-color: white;
+}
+
+.table {
+    color: white;
+    margin-bottom: 0;
+}
+
+.table thead th {
+    color: white;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.table tbody td {
+    color: white;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.badge-curso {
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: white !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    font-weight: 400;
+    padding: 6px 10px;
+    border-radius: 20px;
+}
+
+/* CELULAR */
+@media (max-width: 768px) {
+    body {
+        background-image: url('/images/logosunf.jpg');
+        background-size: 100%;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        min-height: 100vh;
+        color: white;
+    }
+
+    .w-48 {
+        width: 100%;
+    }
+}
+/* CORREÇÃO DASHBOARD - TIRA O BUG DA IMAGEM GIGANTE */
+body.pagina-dashboard {
+    background-image: none !important;
+    background-color: #f0f2f5 !important;
+    background-attachment: scroll;
+    color: #222;
+}
+
+body.pagina-dashboard .form-container,
+body.pagina-dashboard .card-eap {
+    background-color: #111 !important;
+    border: 5px solid #111 !important;
+    color: white !important;
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+}
+
+body.pagina-dashboard .card-eap {
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+body.pagina-dashboard .stat-number {
+    color: white !important;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin: 8px 0 14px 0;
+}
+/* GERADOR QR CODE */
+.form-text {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.form-label.required::after {
+    content: " *";
+    color: #ff6b6b;
+}
+
+#qr-img {
+    background: #fff;
+    padding: 12px;
+    border-radius: 8px;
+    max-width: 260px;
+}
+/* TIRA A IMAGEM DO FUNDO DAS PÁGINAS INTERNAS */
+body.pagina-dashboard {
+    background-image: none !important;
+    background-color: #f0f2f5 !important;
+    background-attachment: scroll !important;
+}
+
+body.pagina-dashboard .form-container {
+    background-color: #111 !important;
+    border: 5px solid #111 !important;
+}
+/* CORRIGE HOVER DA TABELA - NOME SUMIA */
+.table {
+    --bs-table-color: white;
+    --bs-table-bg: transparent;
+    --bs-table-border-color: rgba(255, 255, 255, 0.15);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.05);
+    --bs-table-striped-color: white;
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.12);
+    --bs-table-hover-color: white;
+    --bs-table-active-bg: rgba(255, 255, 255, 0.15);
+    --bs-table-active-color: white;
+    color: white;
+}
+
+.table > :not(caption) > * > * {
+    color: white;
+    background-color: transparent;
+}
+
+.table-hover > tbody > tr:hover > * {
+    --bs-table-color-state: white;
+    --bs-table-bg-state: rgba(255, 255, 255, 0.12);
+    color: white !important;
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.table-hover tbody tr:hover td,
+.table-hover tbody tr:hover th,
+.table-hover tbody tr:hover .badge-curso {
+    color: white !important;
+}
+/* LEITOR QR CODE */
+.scanner-container {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    border: 5px solid white;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+}
+
+#video {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+#canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.scan-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70%;
+    height: 70%;
+    border: 3px solid #007bff;
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+#output.alert-info {
+    background: #007bff;
+    color: #fff;
+    border: 1px solid #007bff;
+}
+
+#output.alert-danger {
+    background: #dc3545;
+    color: #fff;
+    border: 1px solid #dc3545;
+}
+/* MODAL QR CODE ALUNO */
+#qrAlunoImg {
+    background: #fff;
+    padding: 12px;
+    border-radius: 8px;
+    max-width: 260px;
+}
+/* LEITOR - canvas só pra caixinha verde */
+.scanner-container #canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    pointer-events: none;
+}

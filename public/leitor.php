@@ -12,7 +12,8 @@ if (!isset($_SESSION['usuario_id'])) { header('Location: /login.php'); exit; }
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/css/login.css" />
+<link rel="stylesheet" href="/css/leitor.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
 </head>
 <body class="pagina-dashboard">
 <nav class="navbar navbar-expand-lg navbar-eap"><div class="container d-flex justify-content-between align-items-center">

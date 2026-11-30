@@ -19,8 +19,9 @@ if (!isset($_SESSION['usuario_id'])) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet" />
     <!-- CSS SEPARADO - MESMO DO LOGIN -->
-    <link rel="stylesheet" href="/css/login.css" />
+    <link rel="stylesheet" href="/css/gerador.css" />
     <script src="/js/home.js" defer></script>
+    <link rel="stylesheet" href="/css/responsive.css" />
 </head>
 
 <body class="pagina-dashboard">
