@@ -28,6 +28,7 @@ services:
       - SMTP_USERNAME=${SMTP_USERNAME}
       - SMTP_PASSWORD=${SMTP_PASSWORD}
       - SMTP_SECURE=${SMTP_SECURE}
+      - SMTP_ENCRYPTION=${SMTP_ENCRYPTION}
       - SMTP_AUTH=${SMTP_AUTH}
     depends_on:
       mysql:

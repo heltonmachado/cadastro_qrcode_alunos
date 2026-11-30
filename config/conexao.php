@@ -1,10 +1,9 @@
 <?php
-// Configurações do banco de dados
-// Usa os valores do ambiente do Docker e mantém um fallback local.
-define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
-define('DB_NAME', getenv('DB_NAME') ?: 'sistema_cadastro_qrcode');
-define('DB_USER', getenv('DB_USER') ?: 'root');
-define('DB_PASS', getenv('DB_PASS') ?: '');
+// Usa DB_* se existir, senão usa MYSQL_* do Docker, senão fallback para Docker local
+define('DB_HOST', getenv('DB_HOST') ?: getenv('MYSQL_HOST') ?: 'mysql');
+define('DB_NAME', getenv('DB_NAME') ?: getenv('MYSQL_DATABASE') ?: 'sistema_cadastro_qrcode');
+define('DB_USER', getenv('DB_USER') ?: getenv('MYSQL_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') ?: getenv('MYSQL_ROOT_PASSWORD') ?: getenv('MYSQL_PASSWORD') ?: 'root');
 
 function getConnection() {
     try {
@@ -18,7 +17,6 @@ function getConnection() {
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]
         );
-
         return $conn;
     } catch (PDOException $e) {
         throw new RuntimeException('Erro ao conectar ao banco de dados: ' . $e->getMessage());
