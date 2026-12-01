@@ -11,6 +11,20 @@ function buscarAlunos($conn, $termo) {
     $stmt = $conn->prepare($sql); $stmt->execute([$termoLike, $termoLike]); return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 $termo = mb_substr(trim($_GET['termo'] ?? ''), 0, 100);
+
+// EDITAR NOME / CURSO - só atualiza esses 2 campos, resto não mexe
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['editar_nome_curso'])) {
+    $id = (int)($_POST['id'] ?? 0);
+    $novoNome = mb_substr(trim($_POST['nome'] ?? ''), 0, 100);
+    $novoCurso = mb_substr(trim($_POST['curso'] ?? ''), 0, 100);
+    if ($id > 0 && $novoNome !== '' && $novoCurso !== '') {
+        $stmt = $conn->prepare("UPDATE usuarios SET nome = ?, curso = ? WHERE id = ?");
+        $stmt->execute([$novoNome, $novoCurso, $id]);
+    }
+    header('Location: /alunos.php?termo=' . urlencode($termo));
+    exit;
+}
+
 $alunos = buscarAlunos($conn, $termo);
 ?>
 <!DOCTYPE html>
@@ -44,13 +58,14 @@ $alunos = buscarAlunos($conn, $termo);
 <div class="col-12 col-md-3"><button type="submit" class="btn btn-primary w-100">Buscar</button></div>
 </div></form>
 <?php if (count($alunos) > 0): ?>
-<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Nome</th><th>Curso</th><th>Frequência</th><th>QR Code</th></tr></thead><tbody>
+<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Nome</th><th>Curso</th><th>Frequência</th><th>QR Code</th><th>Ações</th></tr></thead><tbody>
 <?php foreach ($alunos as $row): ?>
 <tr>
 <td><?= htmlspecialchars($row['nome'], ENT_QUOTES, 'UTF-8') ?></td>
 <td><span class="badge-curso"><?= htmlspecialchars($row['curso'], ENT_QUOTES, 'UTF-8') ?></span></td>
 <td><?= htmlspecialchars((string)$row['frequencia'], ENT_QUOTES, 'UTF-8') ?> Presenças</td>
 <td><button type="button" class="btn btn-primary btn-sm btn-ver-qr" data-nome="<?= htmlspecialchars($row['nome'], ENT_QUOTES, 'UTF-8') ?>" data-cpf="<?= htmlspecialchars($row['cpf'], ENT_QUOTES, 'UTF-8') ?>" data-endereco="<?= htmlspecialchars($row['endereco'], ENT_QUOTES, 'UTF-8') ?>" data-matricula="<?= htmlspecialchars($row['matricula'], ENT_QUOTES, 'UTF-8') ?>" data-curso="<?= htmlspecialchars($row['curso'], ENT_QUOTES, 'UTF-8') ?>" data-estabelecimento="<?= htmlspecialchars($row['estabelecimento'], ENT_QUOTES, 'UTF-8') ?>"><i class="bi bi-qr-code"></i> Ver QR Code</button></td>
+<td><button type="button" class="btn btn-primary btn-sm btn-editar-nome-curso" data-id="<?= $row['id'] ?>" data-nome="<?= htmlspecialchars($row['nome'], ENT_QUOTES, 'UTF-8') ?>" data-curso="<?= htmlspecialchars($row['curso'], ENT_QUOTES, 'UTF-8') ?>"><i class="bi bi-pencil"></i> Editar Nome / Curso</button></td>
 </tr>
 <?php endforeach; ?>
 </tbody></table></div>
@@ -60,6 +75,18 @@ $alunos = buscarAlunos($conn, $termo);
 <div class="modal-header"><h5 class="modal-title">QR Code do Aluno</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
 <div class="modal-body text-center"><img id="qrAlunoImg" src="" class="img-fluid" /><p id="qrAlunoNome" class="mt-3 mb-0 fw-bold"></p><p id="qrAlunoMatricula" class="mb-0 text-white-50"></p><p id="qrAlunoCurso" class="mb-0 text-white-50"></p><a id="qrAlunoDownload" class="btn btn-primary mt-3" download="qrcode-aluno.png">Baixar QR Code</a></div>
 <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button></div>
+</div></div></div>
+<div class="modal fade" id="editarNomeCursoModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">Editar Nome / Curso</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<form method="POST">
+<div class="modal-body">
+<input type="hidden" name="id" id="editId">
+<input type="hidden" name="editar_nome_curso" value="1">
+<div class="mb-3"><label class="form-label">Nome</label><input type="text" class="form-control" name="nome" id="editNome" required></div>
+<div class="mb-3"><label class="form-label">Curso</label><input type="text" class="form-control" name="curso" id="editCurso" required></div>
+</div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button><button type="submit" class="btn btn-primary">Salvar</button></div>
+</form>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
@@ -89,6 +116,16 @@ document.querySelectorAll('.btn-ver-qr').forEach(function(btn){
     qrCurso.textContent = curso;
     qrDownload.setAttribute('download','qrcode-' + (matricula || nome || 'aluno') + '.png');
     QRCode.toDataURL(qrTexto, { width: 260, margin: 1 }, function(err, url){ if(err) return; qrImg.src = url; qrDownload.href = url; qrModal.show(); });
+  });
+});
+
+const editModal = new bootstrap.Modal(document.getElementById('editarNomeCursoModal'));
+document.querySelectorAll('.btn-editar-nome-curso').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.getElementById('editId').value = this.dataset.id || '';
+    document.getElementById('editNome').value = this.dataset.nome || '';
+    document.getElementById('editCurso').value = this.dataset.curso || '';
+    editModal.show();
   });
 });
 </script>
