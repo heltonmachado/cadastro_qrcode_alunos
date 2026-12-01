@@ -25,34 +25,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cadastro'])) {
         $erro = 'Informe um endereço de e-mail válido.';
     } else {
         $senha = password_hash($senhaInformada, PASSWORD_DEFAULT);
-        $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-        if ($conn->connect_error) {
-            $erro = "Conexão falhou: " . $conn->connect_error;
-        } else {
-            $sql = "SELECT id FROM usuario_admin WHERE cpf = ? OR matricula = ? OR email = ?";
-            $stmt = $conn->prepare($sql);
-            $stmt->bind_param('sss', $cpf, $matricula, $email);
-            $stmt->execute();
-            $stmt->store_result();
+        try {
+            $conn = getConnection();
+            // Verifica se já existe CPF, matrícula ou e-mail
+            $stmt = $conn->prepare("SELECT id FROM usuario_admin WHERE cpf = ? OR matricula = ? OR email = ?");
+            $stmt->execute([$cpf, $matricula, $email]);
 
-            if ($stmt->num_rows > 0) {
+            if ($stmt->fetch()) {
                 $erro = "CPF, matrícula ou e-mail já cadastrado.";
-                $stmt->close();
             } else {
-                $stmt->close();
-                $sql = "INSERT INTO usuario_admin (nome, cpf, email, senha, matricula) VALUES (?, ?, ?, ?, ?)";
-                $stmt = $conn->prepare($sql);
-                $stmt->bind_param('sssss', $nome, $cpf, $email, $senha, $matricula);
-
-                if ($stmt->execute()) {
+                $stmt = $conn->prepare("INSERT INTO usuario_admin (nome, cpf, email, senha, matricula) VALUES (?, ?, ?, ?, ?)");
+                if ($stmt->execute([$nome, $cpf, $email, $senha, $matricula])) {
                     $sucesso = "Cadastro realizado com sucesso! Faça login.";
                 } else {
-                    error_log('Erro ao cadastrar: ' . $stmt->error);
                     $erro = "Erro ao cadastrar. Tente novamente.";
                 }
-                $stmt->close();
             }
-            $conn->close();
+        } catch (Throwable $e) {
+            error_log('Erro ao cadastrar: ' . $e->getMessage());
+            $erro = "Erro ao cadastrar. Tente novamente.";
         }
     }
 }
@@ -67,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cadastro'])) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body {
-            background-image: url('images/logosunf.jpg');
+            background-image: url('/images/logosunf.jpg');
             background-size: 28%;
             background-position: center center;
             background-repeat: no-repeat;
@@ -108,56 +99,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cadastro'])) {
     <link rel="stylesheet" href="/css/responsive.css" />
 </head>
 <body>
-    <div class="container mt-5 mb-5 d-flex justify-content-center align-items-center" style="min-height: 90vh;">
-        <div class="col-12 col-sm-8 col-md-6 col-lg-4 form-container">
-            <h3 class="text-center mb-4">Cadastro</h3>
+    <div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+        <div class="row w-100 justify-content-center">
+            <div class="col-12 col-sm-8 col-md-6 col-lg-4 form-container">
+                <h3 class="text-center mb-4">Cadastro</h3>
 
-            <?php if ($erro): ?>
-                <div class="alert alert-danger"><?= htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') ?></div>
-            <?php endif; ?>
-            <?php if ($sucesso): ?>
-                <div class="alert alert-success"><?= htmlspecialchars($sucesso, ENT_QUOTES, 'UTF-8') ?></div>
-            <?php endif; ?>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome:</label>
+                        <input type="text" id="nome" name="nome" class="form-control" value="<?= htmlspecialchars($_POST['nome'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cpf" class="form-label">CPF:</label>
+                        <input type="text" id="cpf" name="cpf" class="form-control" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" value="<?= htmlspecialchars($_POST['cpf'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">E-mail:</label>
+                        <input type="email" id="email" name="email" class="form-control" maxlength="254" value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="senha" class="form-label">Senha:</label>
+                        <input
+                            type="password"
+                            id="senha"
+                            name="senha"
+                            class="form-control"
+                            minlength="8"
+                            pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s])\S{8,}"
+                            title="Use pelo menos 8 caracteres, com maiúscula, minúscula, número e caractere especial, sem espaços."
+                            autocomplete="new-password"
+                            required
+                        >
+                        <small class="form-text text-light-50 d-block mt-1" style="font-size: 0.8rem; opacity: 0.8;">
+                            Mínimo de 8 caracteres, com letra maiúscula, letra minúscula, número e caractere especial. Não use espaços.
+                        </small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="matricula" class="form-label">Matrícula:</label>
+                        <input type="text" id="matricula" name="matricula" class="form-control" value="<?= htmlspecialchars($_POST['matricula'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                    </div>
+                    <button type="submit" name="cadastro" class="btn btn-primary w-100 mb-2">Cadastrar</button>
+                </form>
 
-            <form method="POST">
-                <div class="mb-3">
-                    <label for="nome" class="form-label">Nome:</label>
-                    <input type="text" id="nome" name="nome" class="form-control" value="<?= htmlspecialchars($_POST['nome'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                <div class="text-center mt-2">
+                    <a href="/login.php" class="btn btn-secondary w-100">Já tem conta? Faça login</a>
                 </div>
-                <div class="mb-3">
-                    <label for="cpf" class="form-label">CPF:</label>
-                    <input type="text" id="cpf" name="cpf" class="form-control" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" value="<?= htmlspecialchars($_POST['cpf'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
-                </div>
-                <div class="mb-3">
-                    <label for="email" class="form-label">E-mail:</label>
-                    <input type="email" id="email" name="email" class="form-control" maxlength="254" value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
-                </div>
-                <div class="mb-3">
-                    <label for="senha" class="form-label">Senha:</label>
-                    <input
-                        type="password"
-                        id="senha"
-                        name="senha"
-                        class="form-control"
-                        minlength="8"
-                        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s])\S{8,}"
-                        title="Use pelo menos 8 caracteres, com maiúscula, minúscula, número e caractere especial, sem espaços."
-                        autocomplete="new-password"
-                        required
-                    >
-                    <small class="form-text text-light-50 d-block mt-1" style="font-size: 0.8rem; opacity: 0.8;">
-                        Mínimo de 8 caracteres, com letra maiúscula, letra minúscula, número e caractere especial. Não use espaços.
-                    </small>
-                </div>
-                <div class="mb-3">
-                    <label for="matricula" class="form-label">Matrícula:</label>
-                    <input type="text" id="matricula" name="matricula" class="form-control" value="<?= htmlspecialchars($_POST['matricula'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
-                </div>
-                <button type="submit" name="cadastro" class="btn btn-primary w-100 mb-2">Cadastrar</button>
-            </form>
-
-            <div class="text-center mt-2">
-                <a href="login.php" class="btn btn-secondary w-100">Já tem conta? Faça login</a>
             </div>
         </div>
     </div>
